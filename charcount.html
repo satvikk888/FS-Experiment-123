@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Character Reader</title>
+    <style>
+      body {
+        background-color: #212121;
+        color: #3273e4;
+        font-family: "JetBrains Mono", monospace;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        flex-direction: column;
+      }
+      textarea {
+        background-color: #212121;
+        color: #2482cf;
+        width: 50%;
+        height: 150px;
+        font-size: 16px;
+        padding: 10px;
+        border: 3.5px solid #2482cf;
+        border-radius: 5px;
+      }
+      #charcnt {
+        font-size: large;
+        font-weight: bold;
+        margin-top: 10px;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Live Character Counter</h1>
+    <textarea id="mytext" placeholder="Say Whats In Your Mind..."></textarea>
+    <p id="charcnt">Characters: 0</p>
+
+    <script>
+      const txt = document.querySelector("#mytext");
+      const counter = document.querySelector("#charcnt");
+
+      txt.onkeyup = function () {
+        let count = this.value.length;
+        counter.textContent = "Characters: " + count;
+      };
+    </script>
+  </body>
+</html>

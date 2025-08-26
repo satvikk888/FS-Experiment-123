@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Interactive SVG Drawing Tool</title>
+
+    <!-- JetBrains Mono -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background-color: #212121;
+        color: #5293d0;
+        font-family: "JetBrains Mono", monospace;
+      }
+
+      .wrap {
+        width: min(92vw, 920px);
+        border: 2px solid #3a3a3a;
+        border-radius: 12px;
+        padding: 14px;
+        background-color: #1b1b1b;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.35);
+      }
+
+      h2 {
+        margin: 0 0 10px 0;
+        font-weight: 600;
+        letter-spacing: 0.3px;
+      }
+
+      .stage {
+        width: 100%;
+        height: 520px;
+        background: linear-gradient(180deg, #1c1c1c, #181818);
+        border: 2px solid #3a3a3a;
+        border-radius: 8px;
+        cursor: crosshair;
+        display: block;
+      }
+
+      .hint {
+        margin-top: 10px;
+        opacity: 0.7;
+        font-size: 0.9rem;
+        user-select: none;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <h2>SVG Drawing Tool</h2>
+      <svg
+        id="canvas"
+        class="stage"
+        viewBox="0 0 1000 600"
+        preserveAspectRatio="none"
+      ></svg>
+      <div class="hint">Click–drag to draw. Release to finish a stroke.</div>
+    </div>
+
+    <script>
+      const canvas = document.getElementById("canvas");
+      let drawing = false;
+      let activePath = null;
+
+      function getPoint(e) {
+        const pt = canvas.createSVGPoint();
+        pt.x = e.clientX;
+        pt.y = e.clientY;
+        return pt.matrixTransform(canvas.getScreenCTM().inverse());
+      }
+
+      function beginStroke(e) {
+        drawing = true;
+        const p = getPoint(e);
+
+        activePath = document.createElementNS("http://www.w3.org/2000/svg", "path");
+        activePath.setAttribute("d", `M ${p.x} ${p.y}`);
+        activePath.setAttribute("stroke", "#24cfa6");
+        activePath.setAttribute("stroke-width", "3.2");
+        activePath.setAttribute("fill", "none");
+        activePath.setAttribute("stroke-linecap", "round");
+        activePath.setAttribute("stroke-linejoin", "round");
+
+        canvas.appendChild(activePath);
+        e.preventDefault();
+      }
+
+      function continueStroke(e) {
+        if (!drawing || !activePath) return;
+        const p = getPoint(e);
+        activePath.setAttribute(
+          "d",
+          activePath.getAttribute("d") + ` L ${p.x} ${p.y}`
+        );
+      }
+
+      function finishStroke() {
+        drawing = false;
+        activePath = null;
+      }
+
+      // attach events differently
+      canvas.onmousedown = beginStroke;
+      canvas.onmousemove = continueStroke;
+      canvas.onmouseup = finishStroke;
+      canvas.onmouseleave = finishStroke;
+    </script>
+  </body>
+</html>
